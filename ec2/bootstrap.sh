@@ -6,7 +6,8 @@
 # Tambien se puede correr a mano:  sudo bash ec2/bootstrap.sh
 #
 # Hace: Docker + git + Node 22 + Playwright/chromium (para `node frontend/e2e-*.mjs`),
-# clona mvp-build en /home/ubuntu/pub-ads-mar, instala el APAGADO POR INACTIVIDAD y corre
+# clona mvp-build en /home/ubuntu/pub-ads-mar, instala `apagar` (apagado manual) y el
+# APAGADO POR INACTIVIDAD como segunda capa, y corre
 # ./dev-up.sh (el primer build tarda ~15 min). Nacio el 2026-12-28: el Codespace de 32 GB
 # se llenaba y la EC2 cobra por hora, asi que apagarse sola es parte del arranque.
 set -euxo pipefail
@@ -76,6 +77,16 @@ U2
 rm -f /var/lib/idle-shutdown.last-active
 systemctl daemon-reload
 systemctl enable --now idle-shutdown.timer
+
+# `apagar`: el apagado MANUAL (la via principal, [owner 2026-12-28]); el temporizador de
+# arriba es solo la segunda capa por si se olvida.
+cat > /usr/local/bin/apagar <<SH
+#!/usr/bin/env bash
+echo "Parando la pila y apagando la maquina (deja de cobrar la hora)…"
+(cd $REPO && docker compose stop) || true
+sudo /sbin/shutdown -h now
+SH
+chmod +x /usr/local/bin/apagar
 
 # El repo (publico) en la rama de trabajo, y la pila arriba
 if [ ! -d $REPO/.git ]; then

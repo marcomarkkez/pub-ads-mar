@@ -11,8 +11,8 @@ docker compose stop    # ANTES de cerrar o suspender el Codespace
 ## EC2 de desarrollo (sustituye al Codespace)
 
 Guia completa en [`ec2/README.md`](ec2/README.md): lanzar la maquina con [`ec2/bootstrap.sh`](ec2/bootstrap.sh)
-como *User data*, VS Code Remote-SSH con los puertos en localhost, y apagado automatico
-a los 45 min sin SSH.
+como *User data*, VS Code Remote-SSH con los puertos en localhost, apagado MANUAL con `apagar`
+(el automatico a los 45 min sin SSH es solo la segunda capa).
 
 ## Start Stack (Docker — canonical)
 
